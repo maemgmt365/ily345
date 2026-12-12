@@ -110,7 +110,7 @@
       '<div class="pl-row pl-gives"><span>goes to the nonprofit</span><span>' + cents(g.gives) + '</span></div>' +
       '</div>' +
       '<p>we promise $' + Math.floor(g.gives) + ' on this piece, rounded down so we never promise more than we send. shipping is paid at checkout and goes straight to printful.</p>' +
-      '<p><a class="link-u" href="ledger.html">the ledger</a> shows every transfer and its receipt.</p>';
+      '<p><a class="link-u" href="ledger.html">the ledger</a> shows the math for every piece.</p>';
   }
   function initMenu(h) {
     var btn = $('#menu-btn'), menu = $('#site-menu');
@@ -136,7 +136,7 @@
   /* ---------- products ---------- */
   function loadProducts(cb) {
     if (window.PRODUCTS) return cb(window.PRODUCTS);
-    fetch('data/products.json?v=f4d762d8').then(function (r) { return r.json(); }).then(function (d) { window.PRODUCTS = d; cb(d); })
+    fetch('data/products.json?v=b5967d35').then(function (r) { return r.json(); }).then(function (d) { window.PRODUCTS = d; cb(d); })
       .catch(function () { var el = $('[data-products-error]'); if (el) el.hidden = false; });
   }
   function findProduct(list, id) { return list.filter(function (p) { return p.id === id; })[0]; }
@@ -413,8 +413,9 @@
       $('#glance-range').textContent = '$' + Math.min.apply(null, vals) + ' to $' + Math.max.apply(null, vals);
       $('#ledger-updated').textContent = 'figures as of ' + (g.updated || 'october 2026');
       var sent = (g.transfers || []).reduce(function (a, x) { return a + (x.amount || 0); }, 0);
-      $('#ledger-totals').innerHTML = '<div class="fact"><div class="label accent">sent so far</div><div class="stat-num">' + money(sent) + '</div><p class="stat-text">' + (g.transfers && g.transfers.length ? 'across ' + g.transfers.length + (g.transfers.length === 1 ? ' transfer.' : ' transfers.') : 'first transfer: ' + esc(g.first_transfer || 'december') + '.') + '</p></div>';
-      $('#ledger-log').innerHTML = (g.transfers || []).map(function (x) {
+      // totals and transfer log are off until real transfers are tracked; they render only if #ledger-totals / #ledger-log are put back in ledger.html
+      if ($('#ledger-totals')) $('#ledger-totals').innerHTML = '<div class="fact"><div class="label accent">sent so far</div><div class="stat-num">' + money(sent) + '</div><p class="stat-text">' + (g.transfers && g.transfers.length ? 'across ' + g.transfers.length + (g.transfers.length === 1 ? ' transfer.' : ' transfers.') : 'first transfer: ' + esc(g.first_transfer || 'december') + '.') + '</p></div>';
+      if ($('#ledger-log')) $('#ledger-log').innerHTML = (g.transfers || []).map(function (x) {
         return '<div class="ledger-row"><span>' + esc(x.date) + '</span><span>' + esc(x.to) + '</span><span class="accent">' + money(x.amount) + '</span>' + (x.receipt ? '<a class="label link-u" href="' + esc(x.receipt) + '" target="_blank" rel="noopener">receipt</a>' : '<span class="label muted">receipt soon</span>') + '</div>';
       }).join('');
       observeReveal();
